@@ -1,59 +1,84 @@
-# Mini RAG – Construction Marketplace Assistant 
+# Construction AI Assistant - Mini Rag
 
-## Overview
-This project implements a **Retrieval-Augmented Generation (RAG)** pipeline for a construction marketplace AI assistant.  
-The system answers user questions **strictly using internal documents** such as policies, FAQs, and specifications.
-
-The focus of this implementation is **groundedness, determinism, and explainability** rather than creative generation.
+## Problem Statement
+Construction customers often struggle to find **clear, reliable answers** hidden across policies, FAQs, and brochures.  
+This project builds a **Mini RAG system** that ensures every answer is **traceable back to official documents**.
 
 ---
 
-## Architecture Summary
-1. **Document Chunking**
-   - Markdown documents are split into semantically meaningful chunks (headings + bullet groups).
-   - Each chunk preserves source metadata for transparency.
+## Solution Approach
+The assistant follows a simple but reliable pipeline:
 
-2. **Embeddings**
-   - Model: `sentence-transformers/all-MiniLM-L6-v2`
-   - Reason: Lightweight, fast, strong semantic similarity performance on CPU.
+1. **Read Internal Documents**
+   - Policies, FAQs, and specs are broken into understandable sections.
+   - Each section is treated as a source of truth.
 
-3. **Vector Store**
-   - FAISS (CPU)
-   - Cosine similarity used for top-k retrieval.
+2. **Semantic Understanding**
+   - User questions are converted into embeddings.
+   - Relevant document sections are retrieved using semantic similarity.
 
-4. **Retrieval**
-   - For each query, top-k relevant chunks are retrieved.
-   - Retrieved chunks are printed verbatim before answer generation.
-
-5. **LLM Answer Generation**
-   - Model: FLAN-T5 (local, CPU)
-   - Role strictly limited to **rephrasing retrieved facts**.
-   - If facts are insufficient → explicit fallback response.
+3. **Explainable Answers**
+   - Retrieved sections are shown to the user.
+   - Final answers are generated only from those sections.
 
 ---
 
-## Grounding Strategy
-- No free-form generation.
-- Answers are assembled directly from retrieved chunks.
-- LLM is only used when multiple facts need coherent phrasing.
-- Numeric and list-based queries bypass the LLM entirely.
+## Why This Design?
+- Prevents hallucinations.
+- Builds user trust.
+- Easy to audit and explain to non-technical stakeholders.
 
 ---
 
-## Example
-**Query:** What factors affect construction project delays?
+## Models Used
+- **Embeddings:** Sentence Transformers (MiniLM)
+- **Vector Search:** FAISS (local)
+- **LLM:** FLAN-T5 (local, CPU)
 
-**Retrieved Context:**
-- Integrated project management system  
-- Daily project tracking  
-- Instant deviation flagging  
-
-**Answer:**
-Integrated project management, daily tracking, and instant deviation flagging are used to manage construction delays.
+These choices ensure the system runs **offline, cheaply, and reliably**.
 
 ---
 
-## How to Run
+## Transparency Example
+**User Question:** How are payments protected during construction?
+
+**System Shows:**
+- Escrow-based payment model
+- Stage verification by project manager
+
+**Final Answer:**
+Payments are held in escrow and released only after stage verification.
+
+---
+
+## Environment Configuration
+
+This project uses a `.env` file for configurable runtime parameters such as:
+- Embedding model selection
+- LLM model selection
+- Retrieval depth (TOP_K)
+- Generation limits
+- Strict grounding mode
+
+
+### Example `.env` (template only)
+
+Create a `.env` file in the project root with the following structure:
+
+```env
+EMBEDDING_MODEL=all-MiniLM-L6-v2
+LLM_MODEL=google/flan-t5-base
+TOP_K=3
+MAX_NEW_TOKENS=150
+STRICT_GROUNDING=true
+
+The .env file is included only to simplify local setup and reproducibility.
+In production, this is a critical security risk and .env must never be committed.
+
+
+
+
+## How to Run Locally
 ```bash
 1. Create Virtual Environment
 python -m venv venv
@@ -68,11 +93,12 @@ python app/main.py
 
 ---
 
-## Evaluation Notes
-- Zero hallucinations observed in test queries.
-- Some answers are intentionally concise to preserve factual accuracy.
+## Quality Review
+- Answers remain fully grounded.
+- If documents lack information, the system clearly states so.
+- Prioritizes correctness over verbosity.
 
 ---
 
 ## Author
-**Shashank KS**
+**Bhavya**
